@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Yeti.Sdk is the .NET binding for the Yeti SDK: a P/Invoke wrapper over the
+    yeti_sdk_dotnet cdylib (the C ABI on the shared yeti-sdk-client core). Same
+    one-source model as the uniffi (Python/Swift/Kotlin) and napi (Node/TS)
+    bindings (ADR-025, YTC-411/YTC-520).
+
+    The native cdylib is packed into runtimes/RID/native so a consumer gets it
+    transparently from the NuGet package. Build the cdylib first with cargo.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <PackageId>Yeti.Sdk</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>YetiRocks</Authors>
+    <Description>.NET binding for the Yeti SDK (P/Invoke over the shared Rust yeti-sdk-client core).</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/YetiRocks/yeti</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+
+    <!-- Where the cargo build dropped the native library. -->
+    <NativeLibDir Condition="'$(NativeLibDir)' == ''">$(MSBuildThisFileDirectory)../../target/release</NativeLibDir>
+  </PropertyGroup>
+
+  <!--
+    Native payload, per platform. We pack whichever cdylib exists locally; on
+    macOS arm64 that's libyeti_sdk_dotnet.dylib. The Linux/Windows entries pack
+    only when present (cross-build), so a single-platform local build still
+    produces a usable package.
+  -->
+  <ItemGroup>
+    <None Include="$(NativeLibDir)/libyeti_sdk_dotnet.dylib"
+          Condition="Exists('$(NativeLibDir)/libyeti_sdk_dotnet.dylib')"
+          Pack="true" PackagePath="runtimes/osx-arm64/native/libyeti_sdk_dotnet.dylib"
+          CopyToOutputDirectory="PreserveNewest">
+      <Link>libyeti_sdk_dotnet.dylib</Link>
+    </None>
+    <None Include="$(NativeLibDir)/libyeti_sdk_dotnet.so"
+          Condition="Exists('$(NativeLibDir)/libyeti_sdk_dotnet.so')"
+          Pack="true" PackagePath="runtimes/linux-x64/native/libyeti_sdk_dotnet.so"
+          CopyToOutputDirectory="PreserveNewest">
+      <Link>libyeti_sdk_dotnet.so</Link>
+    </None>
+    <None Include="$(NativeLibDir)/yeti_sdk_dotnet.dll"
+          Condition="Exists('$(NativeLibDir)/yeti_sdk_dotnet.dll')"
+          Pack="true" PackagePath="runtimes/win-x64/native/yeti_sdk_dotnet.dll"
+          CopyToOutputDirectory="PreserveNewest">
+      <Link>yeti_sdk_dotnet.dll</Link>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+# Cargo (cdylib) build output — this crate is detached from the workspace.
+/target/
+
+# C# build output.
+**/bin/
+**/obj/
+
+# Locally packed NuGet (YTC-520: no publish; local source only).
+/local-nuget/

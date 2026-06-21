@@ -1,0 +1,32 @@
+[package]
+name = "yeti-sdk-dotnet"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "C ABI (P/Invoke) binding for the Yeti SDK — a cdylib over the shared yeti-sdk logic, wrapped by the Yeti.Sdk C# package. One source, no per-language drift (ADR-025, YTC-411/YTC-520)."
+repository = "https://github.com/YetiRocks/yeti"
+publish = false
+
+# The C# `Yeti.Sdk` package P/Invokes into this cdylib at runtime — the same
+# one-source model as `yeti-sdk-node` (napi-rs) and `yeti-sdk-uniffi`. This
+# crate only adapts the shared client to a C ABI; no logic lives here.
+[lib]
+name = "yeti_sdk_dotnet"
+crate-type = ["cdylib"]
+
+[dependencies]
+# The shared client logic — this crate only adapts it to a C ABI.
+# `remote` is the host-RPC wire client this binding wraps (YTC-733: it is
+# off-by-default on yeti-sdk so a customer wasm app doesn't ship it; a language
+# binding dials a node and so enables it explicitly).
+yeti-sdk = { path = "../../crates/sdk/yeti-sdk", features = ["remote"] }
+# The runtime backing the blocking-over-async FFI bridge (P/Invoke is sync).
+tokio = { version = "1.52", features = ["net", "rt", "rt-multi-thread", "time", "sync"] }
+
+[profile.release]
+lto = true
+strip = "symbols"
+
+# Detached from the root workspace.
+[workspace]
