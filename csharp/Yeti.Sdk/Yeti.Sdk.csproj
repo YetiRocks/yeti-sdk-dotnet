@@ -31,6 +31,15 @@
   </PropertyGroup>
 
   <!--
+    The internal Wire codec and NativeMethods framing helpers are unit-tested
+    directly by Yeti.Sdk.UnitTests (server-free, native-free coverage of the
+    length-framed encoding that mirrors the Rust frame module).
+  -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Yeti.Sdk.UnitTests" />
+  </ItemGroup>
+
+  <!--
     Native payload, per platform. We pack whichever cdylib exists locally; on
     macOS arm64 that's libyeti_sdk_dotnet.dylib. The Linux/Windows entries pack
     only when present (cross-build), so a single-platform local build still
